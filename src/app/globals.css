@@ -1,0 +1,336 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  --color-bg: #080909;
+  --color-bg-secondary: #101111;
+  --color-accent: #D7FF00;
+  --color-text: #FFFFFF;
+  --color-text-secondary: #A5A5A5;
+  --color-text-muted: #777777;
+  --color-border: #303030;
+  --color-card: #111313;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #080909;
+  color: #FFFFFF;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Hide scrollbars on horizontal mobile filter strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prevent iOS Safari / mobile auto-zoom on form inputs */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080909;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #303030;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D7FF00;
+}
+
+/* Selection */
+::selection {
+  background-color: rgba(215, 255, 0, 0.35);
+  color: #FFFFFF;
+}
+
+/* Neon glow utility */
+.neon-glow-lime {
+  filter: drop-shadow(0 0 16px rgba(215, 255, 0, 0.35));
+}
+
+.neon-border-lime {
+  box-shadow: 0 0 12px rgba(215, 255, 0, 0.25);
+}
+
+/* Line clamp utility */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Floating Terminal Animation */
+@keyframes float-terminal {
+  0%, 100% {
+    transform: translateY(0px) rotate(-3.5deg);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 18px rgba(215, 255, 0, 0.12);
+  }
+  50% {
+    transform: translateY(-9px) rotate(-2.2deg);
+    box-shadow: 0 24px 46px rgba(0, 0, 0, 0.85), 0 0 26px rgba(215, 255, 0, 0.22);
+  }
+}
+
+.animate-terminal-float {
+  animation: float-terminal 5.5s ease-in-out infinite;
+}
+
+/* Yellow Sticky Note Idle Floating Animation (Staggered from terminal) */
+@keyframes float-sticky {
+  0%, 100% {
+    transform: translateY(0px) rotate(3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4.2deg);
+  }
+}
+
+.animate-sticky-float {
+  animation: float-sticky 6.2s ease-in-out 1.2s infinite;
+}
+
+/* Portrait Hover Glow */
+.portrait-hover-glow {
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 0px rgba(212, 255, 0, 0)) drop-shadow(0 0 0px rgba(212, 255, 0, 0));
+  transition: filter 300ms ease-out;
+}
+
+.portrait-hover-glow:hover {
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 8px rgba(212, 255, 0, 0.55)) drop-shadow(0 0 18px rgba(212, 255, 0, 0.25));
+}
+
+/* Portrait Subtle Zoom-Out Settle on Initial Page Load */
+@keyframes portrait-zoom-settle {
+  0% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-portrait-zoom-settle {
+  animation: portrait-zoom-settle 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform;
+}
+
+/* Portrait Subtle Floating (2–3px vertical movement, slow & smooth) */
+@keyframes portrait-gentle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.animate-portrait-float {
+  animation: portrait-gentle-float 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Background Globe Orbit & Ambient Glow Rotations */
+@keyframes globe-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes globe-orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes globe-ambient-pulse {
+  0%, 100% {
+    opacity: 0.16;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.26;
+    transform: scale(1.04);
+  }
+}
+
+.animate-globe-orbit-cw {
+  animation: globe-orbit-cw 75s linear infinite;
+  transform-origin: 250px 250px;
+}
+
+.animate-globe-orbit-ccw {
+  animation: globe-orbit-ccw 55s linear infinite;
+  transform-origin: 250px 250px;
+}
+
+.animate-globe-glow {
+  animation: globe-ambient-pulse 7s ease-in-out infinite alternate;
+}
+
+/* Smooth Terminal Cursor Blink */
+@keyframes terminal-cursor-smooth-blink {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(215, 255, 0, 0.85);
+  }
+  50% {
+    opacity: 0;
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+.animate-terminal-cursor {
+  animation: terminal-cursor-smooth-blink 1.05s ease-in-out infinite;
+}
+
+/* Thin internal scrollbar for compact containers */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #303030 rgba(16, 17, 17, 0.6);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(16, 17, 17, 0.6);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #303030;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #D7FF00;
+}
+
+/* Tactical Hardware ID Card Materials & Scanline */
+.hw-carbon-frame {
+  background-color: #0b0d0e;
+  background-image:
+    linear-gradient(27deg, #16191b 5px, transparent 5px),
+    linear-gradient(207deg, #16191b 5px, transparent 5px),
+    linear-gradient(27deg, #1e2225 5px, transparent 5px),
+    linear-gradient(207deg, #1e2225 5px, transparent 5px),
+    linear-gradient(90deg, #101315 10px, transparent 10px),
+    linear-gradient(#121517 25%, #0c0e10 25%, #0c0e10 50%, transparent 50%, transparent 75%, #171a1c 75%, #171a1c);
+  background-size: 10px 10px;
+  background-position: 0 0, 5px 5px, 0 5px, 5px 0, 0 0, 0 0;
+}
+
+.hw-brushed-aluminum {
+  background-color: #101315;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(155deg, #191d20 0%, #0e1113 45%, #14181b 100%);
+}
+
+.hw-brushed-silver-bar {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 1px,
+      rgba(0, 0, 0, 0.04) 1px,
+      rgba(0, 0, 0, 0.04) 3px
+    ),
+    linear-gradient(180deg, #cfd5db 0%, #aeb6be 44%, #8d959e 52%, #b5bcc4 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes hw-scanline-sweep {
+  0% {
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(520%);
+    opacity: 0;
+  }
+}
+
+.animate-hw-scanline {
+  animation: hw-scanline-sweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  html {
+    scroll-behavior: auto;
+  }
+}
