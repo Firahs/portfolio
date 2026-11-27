@@ -13,7 +13,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const items = getAdminPublications();
+    const items = await getAdminPublications();
     return NextResponse.json(items);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch publications' }, { status: 500 });
@@ -34,8 +34,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const id = createAdminPublication(data);
-    logAudit('CREATE_PUBLICATION', auth.admin.username, ip, `Created publication: ${data.title}`);
+    const id = await createAdminPublication(data);
+    await logAudit('CREATE_PUBLICATION', auth.admin.username, ip, `Created publication: ${data.title}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create publication' }, { status: 500 });
@@ -51,8 +51,8 @@ export async function PUT(req: NextRequest) {
     const { id, ...data } = await req.json();
     if (!id) return NextResponse.json({ error: 'Publication ID is required' }, { status: 400 });
 
-    updateAdminPublication(id, data);
-    logAudit('UPDATE_PUBLICATION', auth.admin.username, ip, `Updated publication ID: ${id}`);
+    await updateAdminPublication(id, data);
+    await logAudit('UPDATE_PUBLICATION', auth.admin.username, ip, `Updated publication ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update publication' }, { status: 500 });
@@ -69,8 +69,8 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Publication ID is required' }, { status: 400 });
 
-    deleteAdminPublication(id);
-    logAudit('DELETE_PUBLICATION', auth.admin.username, ip, `Deleted publication ID: ${id}`);
+    await deleteAdminPublication(id);
+    await logAudit('DELETE_PUBLICATION', auth.admin.username, ip, `Deleted publication ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete publication' }, { status: 500 });

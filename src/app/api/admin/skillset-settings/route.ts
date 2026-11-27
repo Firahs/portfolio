@@ -8,7 +8,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const settings = getSkillsetSettings();
+    const settings = await getSkillsetSettings();
     return NextResponse.json(settings);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch skillset settings' }, { status: 500 });
@@ -22,10 +22,10 @@ export async function PUT(req: NextRequest) {
 
   try {
     const data = await req.json();
-    updateSkillsetSettings(data);
+    await updateSkillsetSettings(data);
     revalidatePortfolio();
-    logAudit('UPDATE_SKILLSET_SETTINGS', auth.admin.username, ip, 'Updated skillset section display settings');
-    return NextResponse.json({ success: true, settings: getSkillsetSettings() });
+    await logAudit('UPDATE_SKILLSET_SETTINGS', auth.admin.username, ip, 'Updated skillset section display settings');
+    return NextResponse.json({ success: true, settings: await getSkillsetSettings() });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update skillset settings' }, { status: 500 });
   }

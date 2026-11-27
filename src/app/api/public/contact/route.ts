@@ -7,9 +7,9 @@ export async function POST(req: NextRequest) {
 
   try {
     // 1. Rate Limiting Check for contact form: max 5 messages per 30 minutes from single IP
-    const db = getDb();
+    const db = await getDb();
     const thirtyMinsAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
-    const countRow = db.prepare(`
+    const countRow = await db.prepare(`
       SELECT count(*) as c FROM messages WHERE ip_address = ? AND created_at > ?
     `).get(ip, thirtyMinsAgo) as { c: number };
 
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     const cleanSubject = sanitize(subject);
     const cleanMessage = sanitize(message);
 
-    const messageId = createContactMessage({
+    const messageId = await createContactMessage({
       name: cleanName,
       email: cleanEmail,
       subject: cleanSubject,
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       ip,
     });
 
-    logAudit('NEW_CONTACT_MESSAGE', cleanEmail, ip, `Received contact message: ${cleanSubject.slice(0, 40)}`);
+    await logAudit('NEW_CONTACT_MESSAGE', cleanEmail, ip, `Received contact message: ${cleanSubject.slice(0, 40)}`);
 
     return NextResponse.json({
       success: true,

@@ -9,7 +9,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const items = getAdminResearch();
+    const items = await getAdminResearch();
     return NextResponse.json(items);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch research items' }, { status: 500 });
@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    const id = createAdminResearch(data);
+    const id = await createAdminResearch(data);
     revalidatePortfolio();
-    logAudit('CREATE_RESEARCH', auth.admin.username, ip, `Created research publication: ${data.title}`);
+    await logAudit('CREATE_RESEARCH', auth.admin.username, ip, `Created research publication: ${data.title}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create research' }, { status: 500 });
@@ -53,9 +53,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    updateAdminResearch(id, data);
+    await updateAdminResearch(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_RESEARCH', auth.admin.username, ip, `Updated research ID: ${id}`);
+    await logAudit('UPDATE_RESEARCH', auth.admin.username, ip, `Updated research ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update research' }, { status: 500 });
@@ -72,9 +72,9 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Research ID is required' }, { status: 400 });
 
-    deleteAdminResearch(id);
+    await deleteAdminResearch(id);
     revalidatePortfolio();
-    logAudit('DELETE_RESEARCH', auth.admin.username, ip, `Deleted research ID: ${id}`);
+    await logAudit('DELETE_RESEARCH', auth.admin.username, ip, `Deleted research ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete research' }, { status: 500 });

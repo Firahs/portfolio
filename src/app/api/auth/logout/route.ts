@@ -10,11 +10,11 @@ export async function POST(req: NextRequest) {
   const sessionToken = cookieStore.get(COOKIE_NAME)?.value;
 
   if (sessionToken) {
-    deleteSession(sessionToken);
+    await deleteSession(sessionToken);
   }
 
   if (admin) {
-    logAudit('LOGOUT', admin.username, ip, 'Admin logged out');
+    await logAudit('LOGOUT', admin.username, ip, 'Admin logged out');
   }
 
   const response = NextResponse.json({ success: true, message: 'Logged out successfully' });

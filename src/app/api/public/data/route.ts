@@ -7,7 +7,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const data = getPublicData();
+    const data = await getPublicData();
     return NextResponse.json(data);
   } catch (err: any) {
     console.error('Error fetching portfolio data:', err);

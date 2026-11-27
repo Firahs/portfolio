@@ -8,7 +8,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const stats = getAdminStats();
+    const stats = await getAdminStats();
     return NextResponse.json(stats);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch statistics' }, { status: 500 });
@@ -26,9 +26,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Stats array is required' }, { status: 400 });
     }
 
-    updateAdminStats(stats);
+    await updateAdminStats(stats);
     revalidatePortfolio();
-    logAudit('UPDATE_STATS', auth.admin.username, ip, 'Updated portfolio statistics');
+    await logAudit('UPDATE_STATS', auth.admin.username, ip, 'Updated portfolio statistics');
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update statistics' }, { status: 500 });

@@ -9,7 +9,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const acts = getAdminActivities();
+    const acts = await getAdminActivities();
     return NextResponse.json(acts);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch activities' }, { status: 500 });
@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    const id = createAdminActivity(data);
+    const id = await createAdminActivity(data);
     revalidatePortfolio();
-    logAudit('CREATE_ACTIVITY', auth.admin.username, ip, `Created activity: ${data.title}`);
+    await logAudit('CREATE_ACTIVITY', auth.admin.username, ip, `Created activity: ${data.title}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create activity' }, { status: 500 });
@@ -53,9 +53,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    updateAdminActivity(id, data);
+    await updateAdminActivity(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_ACTIVITY', auth.admin.username, ip, `Updated activity ID: ${id}`);
+    await logAudit('UPDATE_ACTIVITY', auth.admin.username, ip, `Updated activity ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update activity' }, { status: 500 });
@@ -72,9 +72,9 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Activity ID is required' }, { status: 400 });
 
-    deleteAdminActivity(id);
+    await deleteAdminActivity(id);
     revalidatePortfolio();
-    logAudit('DELETE_ACTIVITY', auth.admin.username, ip, `Deleted activity ID: ${id}`);
+    await logAudit('DELETE_ACTIVITY', auth.admin.username, ip, `Deleted activity ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete activity' }, { status: 500 });

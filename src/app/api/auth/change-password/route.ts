@@ -21,22 +21,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'New password must be at least 10 characters long' }, { status: 400 });
     }
 
-    const db = getDb();
-    const user = db.prepare('SELECT * FROM admin_users WHERE id = ?').get(auth.admin.id) as any;
+    const db = await getDb();
+    const user = await db.prepare('SELECT * FROM admin_users WHERE id = ?').get(auth.admin.id) as any;
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
     const matches = bcrypt.compareSync(currentPassword, user.password_hash);
     if (!matches) {
-      logAudit('PASSWORD_CHANGE_FAILED', auth.admin.username, ip, 'Invalid current password');
+      await logAudit('PASSWORD_CHANGE_FAILED', auth.admin.username, ip, 'Invalid current password');
       return NextResponse.json({ error: 'Incorrect current password' }, { status: 400 });
     }
 
     const cookieStore = await cookies();
     const currentSessionId = cookieStore.get(COOKIE_NAME)?.value;
-    updateAdminPassword(auth.admin.id, newPassword, currentSessionId);
-    logAudit('PASSWORD_CHANGED', auth.admin.username, ip, 'Password updated successfully');
+    await updateAdminPassword(auth.admin.id, newPassword, currentSessionId);
+    await logAudit('PASSWORD_CHANGED', auth.admin.username, ip, 'Password updated successfully');
 
     return NextResponse.json({ success: true, message: 'Password updated successfully' });
   } catch (err: any) {

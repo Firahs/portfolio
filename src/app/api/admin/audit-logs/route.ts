@@ -7,7 +7,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const logs = getAdminAuditLogs();
+    const logs = await getAdminAuditLogs();
     return NextResponse.json(logs);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch audit logs' }, { status: 500 });

@@ -15,7 +15,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const gallery = getAdminGallery();
+    const gallery = await getAdminGallery();
     return NextResponse.json(gallery);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch gallery items' }, { status: 500 });
@@ -33,9 +33,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Title and image source are required' }, { status: 400 });
     }
 
-    const id = createAdminGallery(data);
+    const id = await createAdminGallery(data);
     revalidatePortfolio();
-    logAudit('CREATE_GALLERY_ITEM', auth.admin.username, ip, `Added gallery item: ${data.title}`);
+    await logAudit('CREATE_GALLERY_ITEM', auth.admin.username, ip, `Added gallery item: ${data.title}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to add gallery item' }, { status: 500 });
@@ -51,9 +51,9 @@ export async function PUT(req: NextRequest) {
     const { id, ...data } = await req.json();
     if (!id) return NextResponse.json({ error: 'Gallery item ID is required' }, { status: 400 });
 
-    updateAdminGallery(id, data);
+    await updateAdminGallery(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_GALLERY_ITEM', auth.admin.username, ip, `Updated gallery item ID: ${id}`);
+    await logAudit('UPDATE_GALLERY_ITEM', auth.admin.username, ip, `Updated gallery item ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update gallery item' }, { status: 500 });
@@ -74,18 +74,18 @@ export async function DELETE(req: NextRequest) {
       try {
         const body = await req.json();
         if (Array.isArray(body.ids) && body.ids.length > 0) {
-          bulkDeleteAdminGallery(body.ids);
+          await bulkDeleteAdminGallery(body.ids);
           revalidatePortfolio();
-    logAudit('BULK_DELETE_GALLERY', auth.admin.username, ip, `Deleted ${body.ids.length} gallery items`);
+    await logAudit('BULK_DELETE_GALLERY', auth.admin.username, ip, `Deleted ${body.ids.length} gallery items`);
           return NextResponse.json({ success: true, count: body.ids.length });
         }
       } catch {}
       return NextResponse.json({ error: 'Gallery ID or IDs are required' }, { status: 400 });
     }
 
-    deleteAdminGallery(id);
+    await deleteAdminGallery(id);
     revalidatePortfolio();
-    logAudit('DELETE_GALLERY_ITEM', auth.admin.username, ip, `Deleted gallery item ID: ${id}`);
+    await logAudit('DELETE_GALLERY_ITEM', auth.admin.username, ip, `Deleted gallery item ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete gallery item' }, { status: 500 });

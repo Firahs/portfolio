@@ -14,7 +14,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const cats = getAdminGalleryCategories();
+    const cats = await getAdminGalleryCategories();
     return NextResponse.json(cats);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch categories' }, { status: 500 });
@@ -32,9 +32,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Category name is required' }, { status: 400 });
     }
 
-    const id = createAdminGalleryCategory(data);
+    const id = await createAdminGalleryCategory(data);
     revalidatePortfolio();
-    logAudit('CREATE_GALLERY_CATEGORY', auth.admin.username, ip, `Created category: ${data.name}`);
+    await logAudit('CREATE_GALLERY_CATEGORY', auth.admin.username, ip, `Created category: ${data.name}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create category' }, { status: 500 });
@@ -52,9 +52,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Category ID and name are required' }, { status: 400 });
     }
 
-    updateAdminGalleryCategory(id, data);
+    await updateAdminGalleryCategory(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_GALLERY_CATEGORY', auth.admin.username, ip, `Updated category ID: ${id}`);
+    await logAudit('UPDATE_GALLERY_CATEGORY', auth.admin.username, ip, `Updated category ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update category' }, { status: 500 });
@@ -72,9 +72,9 @@ export async function DELETE(req: NextRequest) {
     const reassignTo = searchParams.get('reassignTo') || 'Personal';
     if (!id) return NextResponse.json({ error: 'Category ID is required' }, { status: 400 });
 
-    deleteAdminGalleryCategory(id, reassignTo);
+    await deleteAdminGalleryCategory(id, reassignTo);
     revalidatePortfolio();
-    logAudit('DELETE_GALLERY_CATEGORY', auth.admin.username, ip, `Deleted category ID: ${id}, photos reassigned to: ${reassignTo}`);
+    await logAudit('DELETE_GALLERY_CATEGORY', auth.admin.username, ip, `Deleted category ID: ${id}, photos reassigned to: ${reassignTo}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete category' }, { status: 500 });

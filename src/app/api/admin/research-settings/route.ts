@@ -9,7 +9,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const settings = getResearchSettings();
+    const settings = await getResearchSettings();
     return NextResponse.json(settings);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch research settings' }, { status: 500 });
@@ -27,15 +27,15 @@ export async function POST(req: NextRequest) {
     if (invalidField) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
-    updateResearchSettings(data);
+    await updateResearchSettings(data);
     revalidatePortfolio();
-    logAudit(
+    await logAudit(
       'UPDATE_RESEARCH_SETTINGS',
       auth.admin.username,
       ip,
       `Updated Google Scholar & Research settings`
     );
-    return NextResponse.json({ success: true, settings: getResearchSettings() });
+    return NextResponse.json({ success: true, settings: await getResearchSettings() });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update research settings' }, { status: 500 });
   }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, getClientIp } from '@/lib/auth';
 import { logAudit } from '@/lib/db';
 import { isSafeSvgContent } from '@/lib/security';
+import { put } from '@vercel/blob';
 import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -80,7 +81,7 @@ export async function POST(req: NextRequest) {
 
     // 1. Extension Allowlist Check
     if (!ALLOWED_EXTENSIONS.has(ext)) {
-      logAudit('UPLOAD_BLOCKED', auth.admin.username, ip, `Disallowed file extension: ${ext}`);
+      await logAudit('UPLOAD_BLOCKED', auth.admin.username, ip, `Disallowed file extension: ${ext}`);
       return NextResponse.json(
         { error: 'File type not allowed. Permitted types: PNG, JPG, WEBP, GIF, PDF, SVG' },
         { status: 400 }
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
 
     // 2. MIME Type Check
     if (!ALLOWED_MIME_TYPES.has(file.type)) {
-      logAudit('UPLOAD_BLOCKED', auth.admin.username, ip, `Disallowed MIME type: ${file.type}`);
+      await logAudit('UPLOAD_BLOCKED', auth.admin.username, ip, `Disallowed MIME type: ${file.type}`);
       return NextResponse.json({ error: 'Invalid MIME type' }, { status: 400 });
     }
 
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(bytes);
 
     if (!verifyMagicBytes(buffer, ext)) {
-      logAudit('UPLOAD_BLOCKED_SIGNATURE', auth.admin.username, ip, `File signature mismatch for: ${originalName}`);
+      await logAudit('UPLOAD_BLOCKED_SIGNATURE', auth.admin.username, ip, `File signature mismatch for: ${originalName}`);
       return NextResponse.json(
         { error: 'Security validation failed: File content does not match expected signature' },
         { status: 400 }
@@ -107,17 +108,31 @@ export async function POST(req: NextRequest) {
 
     // 4. Safe Randomized Filename (prevents path traversal and execution overwrite)
     const randomName = `${crypto.randomUUID()}${ext}`;
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    let publicUrl: string;
 
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const blob = await put(`uploads/${randomName}`, buffer, {
+        access: 'public',
+        contentType: file.type,
+        addRandomSuffix: false,
+      });
+      publicUrl = blob.url;
+    } else if (process.env.VERCEL) {
+      return NextResponse.json(
+        { error: 'Blob storage is not configured (missing BLOB_READ_WRITE_TOKEN)' },
+        { status: 500 }
+      );
+    } else {
+      const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      const targetPath = path.join(uploadDir, randomName);
+      fs.writeFileSync(targetPath, buffer);
+      publicUrl = `/uploads/${randomName}`;
     }
 
-    const targetPath = path.join(uploadDir, randomName);
-    fs.writeFileSync(targetPath, buffer);
-
-    const publicUrl = `/uploads/${randomName}`;
-    logAudit('FILE_UPLOADED', auth.admin.username, ip, `Uploaded file ${randomName} (${file.size} bytes)`);
+    await logAudit('FILE_UPLOADED', auth.admin.username, ip, `Uploaded file ${randomName} (${file.size} bytes)`);
 
     return NextResponse.json({
       success: true,

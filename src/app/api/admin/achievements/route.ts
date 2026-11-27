@@ -9,7 +9,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const achs = getAdminAchievements();
+    const achs = await getAdminAchievements();
     return NextResponse.json(achs);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch achievements' }, { status: 500 });
@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    const id = createAdminAchievement(data);
+    const id = await createAdminAchievement(data);
     revalidatePortfolio();
-    logAudit('CREATE_ACHIEVEMENT', auth.admin.username, ip, `Created achievement: ${data.title}`);
+    await logAudit('CREATE_ACHIEVEMENT', auth.admin.username, ip, `Created achievement: ${data.title}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create achievement' }, { status: 500 });
@@ -53,9 +53,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    updateAdminAchievement(id, data);
+    await updateAdminAchievement(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_ACHIEVEMENT', auth.admin.username, ip, `Updated achievement ID: ${id}`);
+    await logAudit('UPDATE_ACHIEVEMENT', auth.admin.username, ip, `Updated achievement ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update achievement' }, { status: 500 });
@@ -72,9 +72,9 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Achievement ID is required' }, { status: 400 });
 
-    deleteAdminAchievement(id);
+    await deleteAdminAchievement(id);
     revalidatePortfolio();
-    logAudit('DELETE_ACHIEVEMENT', auth.admin.username, ip, `Deleted achievement ID: ${id}`);
+    await logAudit('DELETE_ACHIEVEMENT', auth.admin.username, ip, `Deleted achievement ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete achievement' }, { status: 500 });

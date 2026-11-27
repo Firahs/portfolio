@@ -9,7 +9,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const certs = getAdminCertifications();
+    const certs = await getAdminCertifications();
     return NextResponse.json(certs);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch certifications' }, { status: 500 });
@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    const id = createAdminCertification(data);
+    const id = await createAdminCertification(data);
     revalidatePortfolio();
-    logAudit('CREATE_CERTIFICATION', auth.admin.username, ip, `Added certification: ${data.name}`);
+    await logAudit('CREATE_CERTIFICATION', auth.admin.username, ip, `Added certification: ${data.name}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create certification' }, { status: 500 });
@@ -53,9 +53,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    updateAdminCertification(id, data);
+    await updateAdminCertification(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_CERTIFICATION', auth.admin.username, ip, `Updated certification ID: ${id}`);
+    await logAudit('UPDATE_CERTIFICATION', auth.admin.username, ip, `Updated certification ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update certification' }, { status: 500 });
@@ -72,9 +72,9 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Certification ID is required' }, { status: 400 });
 
-    deleteAdminCertification(id);
+    await deleteAdminCertification(id);
     revalidatePortfolio();
-    logAudit('DELETE_CERTIFICATION', auth.admin.username, ip, `Deleted certification ID: ${id}`);
+    await logAudit('DELETE_CERTIFICATION', auth.admin.username, ip, `Deleted certification ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete certification' }, { status: 500 });

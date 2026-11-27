@@ -9,7 +9,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const projects = getAdminProjects();
+    const projects = await getAdminProjects();
     return NextResponse.json(projects);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch projects' }, { status: 500 });
@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    const id = createAdminProject(data);
+    const id = await createAdminProject(data);
     revalidatePortfolio();
-    logAudit('CREATE_PROJECT', auth.admin.username, ip, `Created project: ${data.title}`);
+    await logAudit('CREATE_PROJECT', auth.admin.username, ip, `Created project: ${data.title}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create project' }, { status: 500 });
@@ -53,9 +53,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    updateAdminProject(id, data);
+    await updateAdminProject(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_PROJECT', auth.admin.username, ip, `Updated project ID: ${id}`);
+    await logAudit('UPDATE_PROJECT', auth.admin.username, ip, `Updated project ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update project' }, { status: 500 });
@@ -72,9 +72,9 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Project ID is required' }, { status: 400 });
 
-    deleteAdminProject(id);
+    await deleteAdminProject(id);
     revalidatePortfolio();
-    logAudit('DELETE_PROJECT', auth.admin.username, ip, `Deleted project ID: ${id}`);
+    await logAudit('DELETE_PROJECT', auth.admin.username, ip, `Deleted project ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete project' }, { status: 500 });

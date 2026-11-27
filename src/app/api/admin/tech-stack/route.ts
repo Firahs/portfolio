@@ -8,8 +8,8 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const techStack = getAdminTechStack();
-    const currentlyExploring = getAdminCurrentlyExploring();
+    const techStack = await getAdminTechStack();
+    const currentlyExploring = await getAdminCurrentlyExploring();
     return NextResponse.json({ techStack, currentlyExploring });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch tech stack' }, { status: 500 });
@@ -25,14 +25,14 @@ export async function PUT(req: NextRequest) {
     const { techStack, currentlyExploring } = await req.json();
 
     if (Array.isArray(techStack)) {
-      updateAdminTechStack(techStack);
+      await updateAdminTechStack(techStack);
     }
     if (Array.isArray(currentlyExploring)) {
-      updateAdminCurrentlyExploring(currentlyExploring);
+      await updateAdminCurrentlyExploring(currentlyExploring);
     }
 
     revalidatePortfolio();
-    logAudit('UPDATE_TECH_STACK', auth.admin.username, ip, 'Updated tech stack and currently exploring items');
+    await logAudit('UPDATE_TECH_STACK', auth.admin.username, ip, 'Updated tech stack and currently exploring items');
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update tech stack' }, { status: 500 });

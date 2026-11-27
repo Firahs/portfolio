@@ -7,8 +7,8 @@ export async function POST(req: NextRequest) {
   const ip = await getClientIp();
 
   // 1. Rate Limiting Check (OWASP A07: Identification and Authentication Failures)
-  if (isIpRateLimited(ip)) {
-    logAudit('LOGIN_BLOCKED_RATELIMIT', 'anonymous', ip, 'IP temporarily locked out due to multiple failed login attempts');
+  if (await isIpRateLimited(ip)) {
+    await logAudit('LOGIN_BLOCKED_RATELIMIT', 'anonymous', ip, 'IP temporarily locked out due to multiple failed login attempts');
     return NextResponse.json(
       { error: 'Too many failed login attempts. Please try again after 15 minutes.' },
       { status: 429 }
@@ -20,22 +20,22 @@ export async function POST(req: NextRequest) {
     const { username, password, mfaCode } = body;
 
     if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
-      recordLoginAttempt(ip, false);
+      await recordLoginAttempt(ip, false);
       return NextResponse.json({ error: 'Invalid username or password' }, { status: 400 });
     }
 
     // Server-side input length sanitization
     if (username.length > 100 || password.length > 200) {
-      recordLoginAttempt(ip, false);
+      await recordLoginAttempt(ip, false);
       return NextResponse.json({ error: 'Invalid credentials length' }, { status: 400 });
     }
 
-    const db = getDb();
-    const user = db.prepare('SELECT * FROM admin_users WHERE username = ?').get(username.trim()) as any;
+    const db = await getDb();
+    const user = await db.prepare('SELECT * FROM admin_users WHERE username = ?').get(username.trim()) as any;
 
     if (!user) {
-      recordLoginAttempt(ip, false);
-      logAudit('LOGIN_FAILED', username, ip, 'Invalid username');
+      await recordLoginAttempt(ip, false);
+      await logAudit('LOGIN_FAILED', username, ip, 'Invalid username');
       // Uniform generic error to prevent username enumeration
       return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
@@ -43,8 +43,8 @@ export async function POST(req: NextRequest) {
     // 2. Cryptographic Password Verification
     const passwordMatch = bcrypt.compareSync(password, user.password_hash);
     if (!passwordMatch) {
-      recordLoginAttempt(ip, false);
-      logAudit('LOGIN_FAILED', username, ip, 'Invalid password');
+      await recordLoginAttempt(ip, false);
+      await logAudit('LOGIN_FAILED', username, ip, 'Invalid password');
       return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
 
@@ -58,18 +58,18 @@ export async function POST(req: NextRequest) {
       }
       const isMfaValid = verifyTotpToken(user.mfa_secret, mfaCode);
       if (!isMfaValid) {
-        recordLoginAttempt(ip, false);
-        logAudit('LOGIN_FAILED_MFA', username, ip, 'Invalid MFA code provided');
+        await recordLoginAttempt(ip, false);
+        await logAudit('LOGIN_FAILED_MFA', username, ip, 'Invalid MFA code provided');
         return NextResponse.json({ error: 'Invalid MFA verification code' }, { status: 401 });
       }
     }
 
     // 4. Success — Record, regenerate session and set HttpOnly SameSite cookie
-    recordLoginAttempt(ip, true);
+    await recordLoginAttempt(ip, true);
     const userAgent = req.headers.get('user-agent') || 'unknown';
-    const sessionId = createSession(user.id, ip, userAgent);
+    const sessionId = await createSession(user.id, ip, userAgent);
 
-    logAudit('LOGIN_SUCCESS', username, ip, 'Admin successfully authenticated');
+    await logAudit('LOGIN_SUCCESS', username, ip, 'Admin successfully authenticated');
 
     const response = NextResponse.json({
       success: true,

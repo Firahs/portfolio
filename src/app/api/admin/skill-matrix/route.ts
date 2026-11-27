@@ -14,7 +14,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const profiles = getAdminSkillMatrixProfiles();
+    const profiles = await getAdminSkillMatrixProfiles();
     return NextResponse.json(profiles);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch skill matrix profiles' }, { status: 500 });
@@ -32,9 +32,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Profile name is required' }, { status: 400 });
     }
 
-    const id = createAdminSkillMatrixProfile(data);
+    const id = await createAdminSkillMatrixProfile(data);
     revalidatePortfolio();
-    logAudit('CREATE_SKILL_MATRIX_PROFILE', auth.admin.username, ip, `Created matrix profile: ${data.name}`);
+    await logAudit('CREATE_SKILL_MATRIX_PROFILE', auth.admin.username, ip, `Created matrix profile: ${data.name}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create skill matrix profile' }, { status: 500 });
@@ -50,9 +50,9 @@ export async function PUT(req: NextRequest) {
     const { id, ...data } = await req.json();
     if (!id) return NextResponse.json({ error: 'Profile ID is required' }, { status: 400 });
 
-    updateAdminSkillMatrixProfile(id, data);
+    await updateAdminSkillMatrixProfile(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_SKILL_MATRIX_PROFILE', auth.admin.username, ip, `Updated matrix profile ID: ${id}`);
+    await logAudit('UPDATE_SKILL_MATRIX_PROFILE', auth.admin.username, ip, `Updated matrix profile ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update skill matrix profile' }, { status: 500 });
@@ -69,9 +69,9 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Profile ID is required' }, { status: 400 });
 
-    deleteAdminSkillMatrixProfile(id);
+    await deleteAdminSkillMatrixProfile(id);
     revalidatePortfolio();
-    logAudit('DELETE_SKILL_MATRIX_PROFILE', auth.admin.username, ip, `Deleted matrix profile ID: ${id}`);
+    await logAudit('DELETE_SKILL_MATRIX_PROFILE', auth.admin.username, ip, `Deleted matrix profile ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete skill matrix profile' }, { status: 500 });

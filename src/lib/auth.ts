@@ -9,7 +9,7 @@ export async function getCurrentAdmin() {
   const sessionToken = cookieStore.get(COOKIE_NAME)?.value;
   if (!sessionToken) return null;
 
-  const session = verifySession(sessionToken);
+  const session = await verifySession(sessionToken);
   if (!session) return null;
 
   return session.user;

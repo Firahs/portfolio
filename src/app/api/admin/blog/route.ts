@@ -18,7 +18,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const posts = getAdminBlog();
+    const posts = await getAdminBlog();
     return NextResponse.json(posts);
   } catch {
     return NextResponse.json({ error: 'Failed to fetch blog posts' }, { status: 500 });
@@ -41,9 +41,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid External URL format. Must start with http:// or https://' }, { status: 400 });
     }
 
-    const id = createAdminBlogPost(data);
+    const id = await createAdminBlogPost(data);
     revalidatePortfolio();
-    logAudit('CREATE_BLOG_POST', auth.admin.username, ip, `Created blog post: ${data.title}`);
+    await logAudit('CREATE_BLOG_POST', auth.admin.username, ip, `Created blog post: ${data.title}`);
     return NextResponse.json({ success: true, id });
   } catch {
     return NextResponse.json({ error: 'Failed to create blog post' }, { status: 500 });
@@ -68,9 +68,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid External URL format. Must start with http:// or https://' }, { status: 400 });
     }
 
-    updateAdminBlogPost(id, data);
+    await updateAdminBlogPost(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_BLOG_POST', auth.admin.username, ip, `Updated blog post ID: ${id}`);
+    await logAudit('UPDATE_BLOG_POST', auth.admin.username, ip, `Updated blog post ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: 'Failed to update blog post' }, { status: 500 });
@@ -87,9 +87,9 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Blog post ID is required' }, { status: 400 });
 
-    deleteAdminBlogPost(id);
+    await deleteAdminBlogPost(id);
     revalidatePortfolio();
-    logAudit('DELETE_BLOG_POST', auth.admin.username, ip, `Deleted blog post ID: ${id}`);
+    await logAudit('DELETE_BLOG_POST', auth.admin.username, ip, `Deleted blog post ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: 'Failed to delete blog post' }, { status: 500 });

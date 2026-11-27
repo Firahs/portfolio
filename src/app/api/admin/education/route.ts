@@ -9,7 +9,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const records = getAdminEducation();
+    const records = await getAdminEducation();
     return NextResponse.json(records);
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to fetch education records' }, { status: 500 });
@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    const id = createAdminEducation(data);
+    const id = await createAdminEducation(data);
     revalidatePortfolio();
-    logAudit('CREATE_EDUCATION', auth.admin.username, ip, `Added education record: ${data.degree}`);
+    await logAudit('CREATE_EDUCATION', auth.admin.username, ip, `Added education record: ${data.degree}`);
     return NextResponse.json({ success: true, id });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create education record' }, { status: 500 });
@@ -53,9 +53,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
 
-    updateAdminEducation(id, data);
+    await updateAdminEducation(id, data);
     revalidatePortfolio();
-    logAudit('UPDATE_EDUCATION', auth.admin.username, ip, `Updated education ID: ${id}`);
+    await logAudit('UPDATE_EDUCATION', auth.admin.username, ip, `Updated education ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update education record' }, { status: 500 });
@@ -72,9 +72,9 @@ export async function DELETE(req: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'Education ID is required' }, { status: 400 });
 
-    deleteAdminEducation(id);
+    await deleteAdminEducation(id);
     revalidatePortfolio();
-    logAudit('DELETE_EDUCATION', auth.admin.username, ip, `Deleted education ID: ${id}`);
+    await logAudit('DELETE_EDUCATION', auth.admin.username, ip, `Deleted education ID: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to delete education record' }, { status: 500 });

@@ -35,13 +35,13 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Invalid verification token' }, { status: 400 });
       }
 
-      setMfaStatus(auth.admin.id, true, secret);
-      logAudit('MFA_ENABLED', auth.admin.username, ip, 'Two-Factor Authentication activated');
+      await setMfaStatus(auth.admin.id, true, secret);
+      await logAudit('MFA_ENABLED', auth.admin.username, ip, 'Two-Factor Authentication activated');
 
       return NextResponse.json({ success: true, message: 'MFA enabled successfully' });
     } else if (action === 'disable') {
-      setMfaStatus(auth.admin.id, false);
-      logAudit('MFA_DISABLED', auth.admin.username, ip, 'Two-Factor Authentication disabled');
+      await setMfaStatus(auth.admin.id, false);
+      await logAudit('MFA_DISABLED', auth.admin.username, ip, 'Two-Factor Authentication disabled');
 
       return NextResponse.json({ success: true, message: 'MFA disabled' });
     }

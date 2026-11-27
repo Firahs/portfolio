@@ -9,7 +9,7 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    const profile = getFullAdminProfile();
+    const profile = await getFullAdminProfile();
     return NextResponse.json(profile);
   } catch (err: any) {
     console.error('Error fetching admin profile:', err);
@@ -36,9 +36,9 @@ export async function PUT(req: NextRequest) {
     if (invalidField) {
       return NextResponse.json({ error: `Invalid URL scheme in field: ${invalidField}` }, { status: 400 });
     }
-    updateAdminProfile(data);
+    await updateAdminProfile(data);
     revalidatePortfolio();
-    logAudit('PROFILE_UPDATED', auth.admin.username, ip, `Updated portfolio profile for ${data.name}`);
+    await logAudit('PROFILE_UPDATED', auth.admin.username, ip, `Updated portfolio profile for ${data.name}`);
 
     return NextResponse.json({ success: true, message: 'Profile updated successfully' });
   } catch (err: any) {
