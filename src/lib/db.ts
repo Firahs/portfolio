@@ -1,4 +1,5 @@
 import { createClient, type Client } from '@libsql/client';
+import { cacheTag } from 'next/cache';
 import path from 'node:path';
 import fs from 'node:fs';
 import bcrypt from 'bcryptjs';
@@ -1032,6 +1033,8 @@ export async function deleteSession(sessionId: string) {
 // ======================== PUBLIC DATA FETCHING ========================
 
 export async function getPublicData() {
+  'use cache';
+  cacheTag('public-data');
   const db = await getDb();
 
   // Profile
