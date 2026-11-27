@@ -109,6 +109,16 @@ export async function getDb(): Promise<AsyncDb> {
         if (!adminCount || Number(adminCount.c) === 0) {
           await initSchema(db);
           await seedInitialData(db);
+        } else if (process.env.ADMIN_PASSWORD) {
+          const pwdChanged = await db.prepare("SELECT 1 FROM audit_logs WHERE action = 'PASSWORD_CHANGED' LIMIT 1").get();
+          if (!pwdChanged) {
+            const adminRow = await db.prepare('SELECT password_hash FROM admin_users WHERE id = ?').get('admin-1') as { password_hash?: string } | undefined;
+            if (adminRow?.password_hash && !bcrypt.compareSync(process.env.ADMIN_PASSWORD, adminRow.password_hash)) {
+              const hash = bcrypt.hashSync(process.env.ADMIN_PASSWORD, bcrypt.genSaltSync(12));
+              await db.prepare('UPDATE admin_users SET password_hash = ?, updated_at = ? WHERE id = ?')
+                .run(hash, new Date().toISOString(), 'admin-1');
+            }
+          }
         }
       }
       dbInstance = db;
