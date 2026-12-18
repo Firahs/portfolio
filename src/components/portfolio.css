@@ -286,7 +286,8 @@ html:has(.portfolio dialog[open]) { overflow-y: hidden; }
     & > section { padding-block: 48px; }
     & h2 { font-size: clamp(24px, 6.6vw, 28px); margin-bottom: 18px; }
     & h3 { font-size: 19px; }
-    & #home { order: -4; padding: 8px 0 26px; }
+    & #home { order: -4; padding: 8px 0 26px; min-height: calc(100svh - var(--header)); display: flex; align-items: center; box-sizing: border-box; }
+    & #home .introduction { width: 100%; }
     & .introduction { display: flex; flex-direction: column-reverse; gap: 0; }
     & .introCopy { position: relative; width: 100%; }
     & .portraitStage { width: 100%; margin-bottom: 0; }
