@@ -283,9 +283,9 @@ html:has(.portfolio dialog[open]) { overflow-y: hidden; }
     --gutter: clamp(20px, 5.5vw, 24px);
     & .frame { max-width: 560px; }
     & .brand { font-size: 18px; }
-    & > section { padding-block: 48px; }
+    & > section { padding-block: 52px; }
     & h2 { font-size: clamp(24px, 6.6vw, 28px); margin-bottom: 18px; }
-    & h3 { font-size: 19px; }
+    & h3 { font-size: 19px; line-height: 1.4; }
     & #home { order: -4; padding: 8px 0 26px; min-height: calc(100svh - var(--header)); display: flex; align-items: center; box-sizing: border-box; }
     & #home .introduction { width: 100%; }
     & .introduction { display: flex; flex-direction: column-reverse; gap: 0; }
@@ -307,32 +307,33 @@ html:has(.portfolio dialog[open]) { overflow-y: hidden; }
     & .action { flex: 1; padding: 10px 6px; font-size: 15px; gap: 6px; }
     & .action.toContact { flex: 1.2; }
 
-    &.home :is(#projects,#blog,#research) { background: var(--bg); border: 0; padding: 0 0 34px; }
-    &.home .workPanel .sectionHead { margin: 10px 0 0; }
-    &.home #projects .frame { display: grid; grid-template-columns: 1fr 1fr; align-items: center; reading-flow: grid-rows; }
-    &.home #projects .sectionHead { grid-area: 2 / 2; margin: 0; justify-content: end; }
-    &.home #projects .more { margin: 0; grid-area: 2 / 1; justify-self: start; font-size: 14px; }
-    &.home #projects .projectGrid, &.home #projects .frame > p { grid-column: 1/-1; }
-    &.home #projects .projectGrid { border-bottom: 1px solid var(--line); }
-    &.home #projects select { width: 132px; font-size: 14px; border: 0; padding: 0; background-color: var(--bg); color: var(--muted); }
-    &.home #projects .project:first-child { border-top: 0; }
-    &.home #research .meta { display: none; }
-    &.home #research .entry:first-of-type { border-top: 0; }
+    &.home :is(#projects,#blog,#research) { background: var(--bg); border: 0; }
+    &.home .workPanel h2 { display: block; }
+    &.home .workPanel .sectionHead { margin: 0 0 16px; }
+    &.home #projects .frame { display: block; }
+    &.home #projects .sectionHead { display: flex; justify-content: space-between; flex-wrap: wrap; }
+    &.home #projects .project:first-child,
+    &.home #research .entry:first-of-type { border-top: 1px solid var(--line); }
+    &.home #projects select { width: auto; font-size: 16px; padding: 10px 12px; }
+    &.home #research .meta { display: block; }
     & .articleRow .rowText { gap: 6px; }
     & .projectGrid, & .credentials, & .skillGrid { grid-template-columns: 1fr; gap: 0; }
     & .project, & .project:hover, & .project[open] {
       background: none; border: 0; border-radius: 0; padding: 0; border-top: 1px solid var(--line);
     }
-    & .entry summary, & .articleRow { flex-direction: row; align-items: flex-start; min-height: 0; gap: 12px; padding: 18px 0; }
+    & .entry summary, & .articleRow { flex-direction: row; align-items: flex-start; min-height: 56px; gap: 14px; padding: 18px 0; }
     & .entry summary:has(.date) { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
     & .entry summary:has(.date) .org { display: none; }
     & .entry summary:has(.date)::after { grid-area: 1 / 2; }
     & .date { margin-left: 0; }
     & .project summary::after { position: static; }
-    & .projectIcon, & .org { width: 40px; height: 40px; }
-    & .rowText, & .project .rowText { gap: 4px; font-size: 14px; line-height: 1.5; }
+    & .projectIcon, & .org { width: 44px; height: 44px; }
+    & .rowText, & .project .rowText { gap: 6px; font-size: 15px; line-height: 1.55; }
     & .project .rowText { grid-template-rows: auto; }
     & .rowText strong, & .entry strong { font-size: 18px; line-height: 1.35; }
+    & .entry summary, & .articleRow { padding-block: 20px; }
+    & .details { padding: 4px 0 20px; line-height: 1.6; }
+    & .project { padding-inline: 8px; }
     & .stack, & .articleRow .abstract, & .postThumb { display: none; }
     & .aboutGrid { display: flex; flex-direction: column-reverse; gap: 18px; align-items: stretch; }
     & .aboutPhoto { aspect-ratio: 1.9; }
@@ -344,6 +345,11 @@ html:has(.portfolio dialog[open]) { overflow-y: hidden; }
     & .strip { grid-auto-columns: 87%; }
     & .strip button { font-size: 15px; }
     & .sectionHead { margin-bottom: 16px; }
+    & .contactGrid { gap: 20px; }
+    & #contact .links { row-gap: 10px; }
+    & footer .frame { align-items: flex-start; }
+    & footer details { margin-top: 8px; }
+    & footer summary, & .sheet nav a, & .action.showForm { min-height: 48px; }
     & footer .links { display: none; }
     & footer .frame { gap: 8px; padding: 16px 0; }
     & .links { gap: 4px 12px; }
