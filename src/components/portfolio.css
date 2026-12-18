@@ -116,7 +116,7 @@
     mask-image: linear-gradient(black 66%,transparent 100%);
   }
   & .crop { position: relative; height: 100%; }
-  & .portrait img { object-fit: contain; object-position: center top; filter: grayscale(.9) contrast(1.04) brightness(.94); }
+  & .portrait img { object-fit: contain; object-position: center top; filter: contrast(1.02); }
   & .terminal {
     position: relative; width: min(100%, 428px); background: var(--surface); border: 1px solid #353d36;
     border-radius: 12px; margin-top: -86px; font: 14px/1.65 var(--mono); box-shadow: 0 16px 44px #0003;
@@ -293,7 +293,7 @@ html:has(.portfolio dialog[open]) { overflow-y: hidden; }
     & .portraitStage::before { background: radial-gradient(ellipse closest-side, #202922, transparent); }
     & .portrait { overflow: hidden; height: clamp(164px, 25svh, 250px); mask-image: linear-gradient(black 58%,transparent 100%); }
     & .portrait .crop { height: 127%; }
-    & .portrait img { filter: grayscale(1) contrast(1.06); }
+    & .portrait img { filter: contrast(1.02); }
     & h1 { font-size: clamp(36px,10.2vw,44px); margin: 0 0 10px; letter-spacing: -.055em; }
     & .stats, & .terminal, & .roles, & .designation, & .action.toWork, & .longName { display: none; }
     & .action.toContact { display: inline-flex; }
@@ -306,16 +306,7 @@ html:has(.portfolio dialog[open]) { overflow-y: hidden; }
     & .action { flex: 1; padding: 10px 6px; font-size: 15px; gap: 6px; }
     & .action.toContact { flex: 1.2; }
 
-    /* Reorder the same sections, keeping each anchor and its content in one place. */
-    & .workTabs {
-      display: flex; order: -3; margin-bottom: 4px; justify-content: space-between;
-      scroll-margin-top: calc(var(--header) + 8px); border-bottom: 1px solid var(--line);
-    }
-    & .workTabs button { min-height: 50px; font-size: 16px; font-weight: 550; padding-inline: 2px; }
-    & .workTabs [aria-selected=true] { box-shadow: 0 2px var(--lime); color: var(--lime); }
-    &.home :is(#projects,#blog,#research) { order: -2; background: var(--bg); border: 0; padding: 0 0 34px; animation: portfolioReveal .22s ease-out; }
-    &.home:not([data-view=projects]) #projects, &.home:not([data-view=research]) #research,
-    &.home:not([data-view=blog]) #blog, &.home .workPanel h2 { display: none; }
+    &.home :is(#projects,#blog,#research) { background: var(--bg); border: 0; padding: 0 0 34px; }
     &.home .workPanel .sectionHead { margin: 10px 0 0; }
     &.home #projects .frame { display: grid; grid-template-columns: 1fr 1fr; align-items: center; reading-flow: grid-rows; }
     &.home #projects .sectionHead { grid-area: 2 / 2; margin: 0; justify-content: end; }
@@ -326,9 +317,6 @@ html:has(.portfolio dialog[open]) { overflow-y: hidden; }
     &.home #projects .project:first-child { border-top: 0; }
     &.home #research .meta { display: none; }
     &.home #research .entry:first-of-type { border-top: 0; }
-    &.home #about { order: -1; }
-    &.home #achievements, &.home #activities { order: 0; }
-    &.home :is(#education,#certifications,#skillset,#gallery,#contact,footer) { order: 1; }
     & .articleRow .rowText { gap: 6px; }
     & .projectGrid, & .credentials, & .skillGrid { grid-template-columns: 1fr; gap: 0; }
     & .project, & .project:hover, & .project[open] {
