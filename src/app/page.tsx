@@ -1,4 +1,4 @@
-import Navbar from '@/components/Navbar';
+import Portfolio from '@/components/Portfolio';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
 import Education from '@/components/Education';
@@ -18,18 +18,19 @@ export default async function Home() {
   const data = await getPublicData();
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#080909] text-white selection:bg-[#D7FF00]/30 selection:text-white">
-      {/* 1. Header / Navigation Bar */}
-      <Navbar />
+    <Portfolio>
 
       {/* 2. Home Page: Hero Section */}
       <Hero
         profile={data.profile}
         stats={data.stats}
+        work={data.projects.map(p => p.title)}
+        research={data.research.map(r => r.title)}
+        skills={data.skillsetSettings.domainsEnabled ? data.skills.map(s => s.name) : []}
       />
 
       {/* 3. About Me */}
-      <About profile={data.profile} />
+      <About profile={data.profile} gallery={data.gallery} />
 
       {/* 4. Education */}
       <Education education={data.education} />
@@ -77,7 +78,7 @@ export default async function Home() {
       <Contact profile={data.profile} />
 
       {/* 14. Footer */}
-      <Footer />
-    </main>
+      <Footer profile={data.profile} />
+    </Portfolio>
   );
 }
